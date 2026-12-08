@@ -180,6 +180,33 @@ class PublicCatalogueAssistantTest extends TestCase
         });
     }
 
+    public function test_chat_trims_whitespace_from_the_agent_url_before_sending(): void
+    {
+        config(['services.agent.url' => " https://agaueditions-agent.onrender.com\\r\\n\t \r\n"]);
+        Http::fake([
+            'agaueditions-agent.onrender.com/chat' => Http::response(['reponse' => 'Bonjour.']),
+        ]);
+
+        $this->postJson(route('assistant.chat'), ['message' => 'Bonjour'])->assertOk();
+
+        Http::assertSent(fn (ClientRequest $request): bool =>
+            $request->url() === 'https://agaueditions-agent.onrender.com/chat'
+        );
+    }
+
+    public function test_chat_rejects_an_empty_or_malformed_agent_url_without_sending_a_request(): void
+    {
+        Http::fake();
+        config(['services.agent.url' => " \n "]);
+
+        $this->postJson(route('assistant.chat'), ['message' => 'Bonjour'])->assertStatus(503);
+        Http::assertNothingSent();
+
+        config(['services.agent.url' => 'http://example.com']);
+        $this->postJson(route('assistant.chat'), ['message' => 'Bonjour'])->assertStatus(503);
+        Http::assertNothingSent();
+    }
+
     public function test_assistant_knowledge_stays_within_the_context_limit(): void
     {
         Book::factory()->count(40)->create([

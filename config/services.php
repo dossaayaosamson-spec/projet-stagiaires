@@ -1,5 +1,12 @@
 <?php
 
+$agentUrl = trim(
+    preg_replace(
+        '/[\x00-\x20\x7F]+/',
+        '',
+        (string) env('AGENT_URL', 'http://127.0.0.1:8001')
+    ) ?? ''
+);
 return [
 
     /*
@@ -48,7 +55,7 @@ return [
         'url' => env('DJANGO_API_URL', 'https://agaueditions-ia.saeicubetech.com'),
     ],
     'agent' => [
-        'url' => env('AGENT_URL', 'http://127.0.0.1:8001'),
+        'url' => $agentUrl,
     ],
 
 ];
