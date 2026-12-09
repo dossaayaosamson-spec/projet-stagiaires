@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class AssistantKnowledge
 {
-    private const MAX_CONTEXT_CHARACTERS = 6000;
+    private const MAX_CONTEXT_CHARACTERS = 4500;
 
     private const STOP_WORDS = [
         'avec', 'dans', 'des', 'est', 'et', 'les', 'livre', 'livres', 'moi',
