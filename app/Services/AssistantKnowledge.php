@@ -40,7 +40,7 @@ class AssistantKnowledge
 
         $serializedItems = json_encode($items, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         if (mb_strlen($serializedItems) <= self::MAX_CONTEXT_CHARACTERS) {
-            return $items;
+             return array_values($items);
         }
 
         return $this->selectRelevantItems($items, $question);
