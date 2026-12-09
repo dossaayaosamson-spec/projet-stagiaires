@@ -61,9 +61,24 @@ class AssistantController extends Controller
         }
 
         $answer = $response->json('reponse');
+        if (! $response->successful()) {
+            Log::error('Assistant agent returned an error.', [
+                'status' => $response->status(),
+                'body' => mb_substr($response->body(), 0, 2000),
+            ]);
 
-        if (! $response->successful() || ! is_string($answer) || trim($answer) === '') {
             return $this->unavailableResponse();
+        }
+
+        $answer = $response->json('reponse');
+
+        if (! is_string($answer) || trim($answer) === '') {
+            Log::error('Assistant agent returned an empty answer.', [
+                'body' => mb_substr($response->body(), 0, 2000),
+            ]);
+
+            return $this->unavailableResponse();
+        
         }
 
         return response()->json(['reponse' => trim($answer)]);
